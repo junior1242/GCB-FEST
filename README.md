@@ -67,3 +67,5 @@ App runs on `http://localhost:5173`
 
 - Shahid Ali (Lead Developer)
 - Muhammad Hussnain Javaid (Developer)
+
+<!-- DevOps Orchestrator: dynamic stack discovery verified for BackendGCB on 2026-12-02. -->
