@@ -1,0 +1,47 @@
+name: CI Pipeline for GCB-FEST
+
+on:
+  push:
+    branches: [ "master" ]
+  pull_request:
+    branches: [ "master" ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Echo Target Environment Variables
+        run: |
+          echo "Deploying branch: master"
+          echo "Repo owner: junior1242"
+          echo "Target Stack: NodeJS / MERN"
+
+      - name: Install dependencies
+        working-directory: "BackendGCB"
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+
+      - name: Build project if configured
+        working-directory: "BackendGCB"
+        run: npm run build --if-present
+
+      - name: Verify Injected Secrets
+        env:
+          DB_URL: ${{ secrets.DATABASE_URL }}
+          JWT_KEY: ${{ secrets.JWT_SECRET }}
+        run: |
+          if [ -z "$DB_URL" ]; then echo "Missing DATABASE_URL secret" && exit 1; fi
+          if [ -z "$JWT_KEY" ]; then echo "Missing JWT_SECRET secret" && exit 1; fi
+          echo "Secrets successfully injected and detected in GitHub Actions runner!"
